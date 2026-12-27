@@ -7,8 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  gists: write
+  contents: read
 
 jobs:
   build:
@@ -53,16 +52,12 @@ jobs:
           set -o pipefail
           ./gradlew assembleDebug --no-daemon --stacktrace 2>&1 | tee build.log
 
-      - name: Upload build log on failure
+      - name: Show build errors in summary
         if: failure()
         run: |
-          # Extrae solo las líneas de error para no exceder límites
-          grep -E "^e: |error:|FAILURE|What went wrong|Caused by|> Task.*FAILED|Execution failed" build.log | head -80 > build_error.log
-          # Crea un gist público con el error para poder leerlo
-          GIST_URL=$(gh gist create --file build_error.log --desc "Vexia build error" --public 2>/dev/null | tail -1)
-          echo "Gist URL: $GIST_URL" >> "$GITHUB_STEP_SUMMARY"
+          echo "## Error de compilación" >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
-          cat build_error.log >> "$GITHUB_STEP_SUMMARY" || true
+          grep -E "^e: |error:|FAILURE|What went wrong|Caused by|> Task.*FAILED|Execution failed" build.log | head -100 >> "$GITHUB_STEP_SUMMARY" || true
           echo '```' >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload APK
