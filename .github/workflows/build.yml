@@ -54,14 +54,19 @@ jobs:
 
       - name: Upload build log on failure
         if: failure()
-        continue-on-error: true
         run: |
-          # Extrae los últimos 800 renglones del log (contienen el error de compilación)
-          tail -800 build.log > build_error.log
+          # Escribe el error de compilación en el job summary para poder revisarlo
+          echo "## Error de compilación" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          grep -E "^e: |error:|FAILURE|What went wrong|Caused by|> Task.*FAILED" build.log | head -100 >> "$GITHUB_STEP_SUMMARY" || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          # También intenta subir el log completo al repo (en el branch actual)
+          tail -1500 build.log > build_error.log
           B64=$(base64 -w0 build_error.log)
           gh api repos/${{ github.repository }}/contents/build_error.log \
             -f message="ci: capture failing build log" \
-            -f content="$B64" --method PUT || echo "log upload failed"
+            -f content="$B64" \
+            -f ref="${{ github.ref_name }}" --method PUT || true
 
       - name: Upload APK
         if: steps.gradle.outcome == 'success'
