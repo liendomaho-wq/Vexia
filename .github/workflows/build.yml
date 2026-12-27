@@ -60,13 +60,15 @@ jobs:
           echo '```' >> "$GITHUB_STEP_SUMMARY"
           grep -E "^e: |error:|FAILURE|What went wrong|Caused by|> Task.*FAILED" build.log | head -100 >> "$GITHUB_STEP_SUMMARY" || true
           echo '```' >> "$GITHUB_STEP_SUMMARY"
-          # También intenta subir el log completo al repo (en el branch actual)
+          # Sube el log completo al repo via curl con GITHUB_TOKEN (siempre disponible en Actions)
           tail -1500 build.log > build_error.log
           B64=$(base64 -w0 build_error.log)
-          gh api repos/${{ github.repository }}/contents/build_error.log \
-            -f message="ci: capture failing build log" \
-            -f content="$B64" \
-            -f ref="${{ github.ref_name }}" --method PUT || true
+          RESP=$(curl -s -X PUT \
+            -H "Authorization: Bearer $GITHUB_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            -d "{\"message\":\"ci: capture failing build log\",\"content\":\"$B64\",\"ref\":\"${{ github.ref_name }}\"}" \
+            "https://api.github.com/repos/${{ github.repository }}/contents/build_error.log")
+          echo "API_RESPONSE: $RESP" | tail -3
 
       - name: Upload APK
         if: steps.gradle.outcome == 'success'
