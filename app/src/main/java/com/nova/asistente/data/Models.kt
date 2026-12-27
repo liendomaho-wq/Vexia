@@ -240,7 +240,7 @@ data class VexiaUiState(
     val showWorkflowBar: Boolean = false,
     val workflowLabel: String = "FLUJO n8n · AGENTES",
     val speechAmplitude: Float = 0f,
-    val neuralVoiceName: String = "Aoede",
+    val neuralVoiceName: String = "Kore",
     val neuralVoiceActive: Boolean = true,
     val aiStatusText: String = "Comprobando…",
     val selfLearnBusy: Boolean = false,

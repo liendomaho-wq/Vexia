@@ -491,7 +491,7 @@ class FirebaseAiEngine(context: Context) {
      */
     suspend fun synthesizeSpeech(
         text: String,
-        voiceName: String = "Aoede",
+        voiceName: String = "Kore",
         emotion: String = "warm"
     ): GeneratedAudio? {
         val spoken = cleanForSpeech(text, partial = false).take(900)

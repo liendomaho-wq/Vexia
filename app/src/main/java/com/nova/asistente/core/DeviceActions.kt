@@ -110,7 +110,7 @@ class DeviceActions(private val ctx: Context) {
         DiagnosticItem("Micrófono", if (hasPerm(Manifest.permission.RECORD_AUDIO)) "Permitido" else "Pendiente", hasPerm(Manifest.permission.RECORD_AUDIO)),
         DiagnosticItem("Reconocimiento voz", if (SpeechRecognizer.isRecognitionAvailable(ctx)) "Disponible" else "No disponible", SpeechRecognizer.isRecognitionAvailable(ctx)),
         DiagnosticItem("IA en línea (Gemini)", aiStatus, !aiStatus.startsWith("Error") && !aiStatus.startsWith("Sin")),
-        DiagnosticItem("Voz neuronal", if (hasNetwork()) "Femenina neutra" else if (ttsReady) "Respaldo ($voiceCount)" else "Sin red", hasNetwork() || ttsReady),
+        DiagnosticItem("Voz", if (hasNetwork()) "Humana femenina (neutro)" else "Voz neuronal (necesita red)", hasNetwork()),
         DiagnosticItem("Cámara (Visión)", if (hasPerm(Manifest.permission.CAMERA)) "Permitida" else "Pendiente", hasPerm(Manifest.permission.CAMERA)),
         DiagnosticItem("Control de pantalla", if (NovaAccessibilityService.isRunning) "Activo" else "Opcional", NovaAccessibilityService.isRunning),
         DiagnosticItem("Notificaciones / Correo", if (NovaNotificationListener.isConnected) "Activo" else "Opcional", NovaNotificationListener.isConnected),

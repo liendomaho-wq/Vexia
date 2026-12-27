@@ -89,7 +89,6 @@ class MainActivity : ComponentActivity() {
                     onReinforceIntent = vm::reinforceIntent,
                     onLaunchSystemMic = { vm.launchSystemMic() },
                     onOpenMicSettings = vm::openMicSettings,
-                    onSelectVoice = vm::selectVoice,
                     onSelectNeuralVoice = vm::selectNeuralVoice,
                     onTestVoice = vm::testVoice,
                     onRateChange = vm::updateRate,

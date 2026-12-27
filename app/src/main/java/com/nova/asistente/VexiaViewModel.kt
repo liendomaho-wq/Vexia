@@ -2413,10 +2413,8 @@ class VexiaViewModel(app: Application) : AndroidViewModel(app) {
 
     // --------------------------------------------------- Ajustes
     fun selectVoice(id: String) {
-        VexiaPrefs.set(ctx, "voice_id", id)
-        offlineTts.applyVoice(id)
+        // El TTS nativo de Android está deshabilitado; esta selección no afecta la voz de Vexia.
         _state.update { it.copy(selectedVoiceId = id) }
-        showToast("Voz de respaldo actualizada")
     }
 
     fun selectNeuralVoice(id: String) {

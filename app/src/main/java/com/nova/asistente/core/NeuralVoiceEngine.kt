@@ -23,9 +23,10 @@ import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.sqrt
 
 /**
- * Motor de voz principal de Vexia: reproduce audio neuronal humano femenino (neutro, servicial)
- * generado por Gemini TTS vía Firebase AI Logic. Solo usa TTS nativo de Android como último
- * recurso sin conexión a internet.
+ * Motor de voz principal y único de Vexia: reproduce audio neuronal humano femenino (neutro, servicial)
+ * generado por Gemini TTS vía Firebase AI Logic. **Nunca usa el TTS nativo de Android**: si la voz
+ * neuronal no está disponible, Vexia no habla con la voz del sistema. Los clips pregrabados
+ * (assets/voice/*.mp3) se reproducen a través del módulo de sonido (offlineFallback.playCue).
  */
 class NeuralVoiceEngine(
     context: Context,
@@ -60,12 +61,12 @@ class NeuralVoiceEngine(
     }
 
     fun currentVoiceId(): String {
-        val saved = VexiaPrefs.get(ctx, "neural_voice_id", "Aoede")
-        return saved.ifBlank { "Aoede" }
+        val saved = VexiaPrefs.get(ctx, "neural_voice_id", "Kore")
+        return saved.ifBlank { "Kore" }
     }
 
     fun setVoiceId(id: String) {
-        VexiaPrefs.set(ctx, "neural_voice_id", id.ifBlank { "Aoede" })
+        VexiaPrefs.set(ctx, "neural_voice_id", id.ifBlank { "Kore" })
     }
 
     fun speak(text: String, emotion: String = "warm", onDone: (() -> Unit)? = null) {
@@ -110,15 +111,15 @@ class NeuralVoiceEngine(
                     main.post { onDone?.invoke() }
                 }
             } else if (!stopRequested.get()) {
+                // El TTS nativo de Android está deshabilitado: si la voz neuronal no está
+                // disponible, no se activa el motor del sistema. Vexia solo habla con su
+                // voz humana femenina neuronal.
                 val reason = aiEngine.lastTtsError.ifBlank { "TTS neuronal no disponible" }
-                Log.w(TAG, "Falling back to local voice: $reason")
+                Log.w(TAG, "Neural voice unavailable, not using system TTS: $reason")
                 main.post {
-                    listener?.onSpeechStart(clean, false, reason)
-                    offlineFallback.speak(clean, emotion) {
-                        listener?.onAmplitude(0f)
-                        listener?.onSpeechEnd()
-                        onDone?.invoke()
-                    }
+                    listener?.onAmplitude(0f)
+                    listener?.onSpeechEnd()
+                    onDone?.invoke()
                 }
             }
         }

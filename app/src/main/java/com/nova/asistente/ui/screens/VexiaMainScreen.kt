@@ -111,7 +111,6 @@ fun VexiaMainScreen(
     onReinforceIntent: (NeuralIntent) -> Unit,
     onLaunchSystemMic: () -> Unit,
     onOpenMicSettings: () -> Unit,
-    onSelectVoice: (String) -> Unit,
     onSelectNeuralVoice: (String) -> Unit,
     onTestVoice: () -> Unit,
     onRateChange: (Float) -> Unit,
