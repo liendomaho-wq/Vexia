@@ -25,11 +25,11 @@ jobs:
           java-version: "17"
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: reactivecircus/setup-android@v2.2.0
         with:
           api-level: 36
           build-tools: 36.0.0
-          licenses: "accept"
+          licenses: accept
 
       - name: Generate debug keystore
         run: |
