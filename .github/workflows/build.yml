@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -59,6 +59,12 @@ jobs:
           echo '```' >> "$GITHUB_STEP_SUMMARY"
           grep -E "^e: |error:|FAILURE|What went wrong|Caused by|> Task.*FAILED|Execution failed" build.log | head -100 >> "$GITHUB_STEP_SUMMARY" || true
           echo '```' >> "$GITHUB_STEP_SUMMARY"
+          # Sube el log al repo con force-add (build.log está en .gitignore)
+          git config user.name "Vexia CI"
+          git config user.email "ci@vexia.local"
+          git add -f build.log
+          git commit -m "ci: capture failing build log" || true
+          git push origin HEAD:refs/heads/${{ github.ref_name }} || true
 
       - name: Upload APK
         if: steps.gradle.outcome == 'success'
