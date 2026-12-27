@@ -26,7 +26,7 @@ import kotlin.math.sqrt
  * Motor de voz principal y único de Vexia: reproduce audio neuronal humano femenino (neutro, servicial)
  * generado por Gemini TTS vía Firebase AI Logic. **Nunca usa el TTS nativo de Android**: si la voz
  * neuronal no está disponible, Vexia no habla con la voz del sistema. Los clips pregrabados
- * (assets/voice/*.mp3) se reproducen a través del módulo de sonido (offlineFallback.playCue).
+ * (assets/voice - .mp3) se reproducen a través del módulo de sonido (offlineFallback.playCue).
  */
 class NeuralVoiceEngine(
     context: Context,

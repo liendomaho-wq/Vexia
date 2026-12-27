@@ -11,7 +11,7 @@ import com.nova.asistente.data.VexiaPrefs
  *
  * El motor de voz de Android del sistema está deshabilitado por diseño: Vexia solo
  * habla con su voz humana femenina neuronal (NeuralVoiceEngine). Esta clase se mantiene
- * únicamente para reproducir los clips de voz pregrabados (assets/voice/*.mp3), que son
+ * únicamente para reproducir los clips de voz pregrabados (assets/voice - .mp3), que son
  * voz humana, y para exponer una interfaz compatible con el resto de la app.
  */
 class TtsEngine(context: Context) {
