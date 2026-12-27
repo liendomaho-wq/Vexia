@@ -37,3 +37,4 @@ debug.keystore
 
 # Log files
 *.log
+node_modules/
