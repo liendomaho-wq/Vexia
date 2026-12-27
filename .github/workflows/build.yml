@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  gists: write
 
 jobs:
   build:
@@ -55,20 +56,14 @@ jobs:
       - name: Upload build log on failure
         if: failure()
         run: |
-          # Escribe el error de compilación en el job summary para poder revisarlo
-          echo "## Error de compilación" >> "$GITHUB_STEP_SUMMARY"
+          # Extrae solo las líneas de error para no exceder límites
+          grep -E "^e: |error:|FAILURE|What went wrong|Caused by|> Task.*FAILED|Execution failed" build.log | head -80 > build_error.log
+          # Crea un gist público con el error para poder leerlo
+          GIST_URL=$(gh gist create --file build_error.log --desc "Vexia build error" --public 2>/dev/null | tail -1)
+          echo "Gist URL: $GIST_URL" >> "$GITHUB_STEP_SUMMARY"
           echo '```' >> "$GITHUB_STEP_SUMMARY"
-          grep -E "^e: |error:|FAILURE|What went wrong|Caused by|> Task.*FAILED" build.log | head -100 >> "$GITHUB_STEP_SUMMARY" || true
+          cat build_error.log >> "$GITHUB_STEP_SUMMARY" || true
           echo '```' >> "$GITHUB_STEP_SUMMARY"
-          # Sube el log completo al repo via curl con GITHUB_TOKEN (siempre disponible en Actions)
-          tail -1500 build.log > build_error.log
-          B64=$(base64 -w0 build_error.log)
-          RESP=$(curl -s -X PUT \
-            -H "Authorization: Bearer $GITHUB_TOKEN" \
-            -H "Accept: application/vnd.github+json" \
-            -d "{\"message\":\"ci: capture failing build log\",\"content\":\"$B64\",\"ref\":\"${{ github.ref_name }}\"}" \
-            "https://api.github.com/repos/${{ github.repository }}/contents/build_error.log")
-          echo "API_RESPONSE: $RESP" | tail -3
 
       - name: Upload APK
         if: steps.gradle.outcome == 'success'
