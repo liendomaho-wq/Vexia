@@ -59,7 +59,7 @@ jobs:
           git config user.email "ci@vexia.local"
           git add build.log
           git commit -m "ci: capture failing build log" || true
-          git push
+          git push origin HEAD:refs/heads/${{ github.ref_name }} || true
 
       - name: Upload APK
         if: steps.gradle.outcome == 'success'
