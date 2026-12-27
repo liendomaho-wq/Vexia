@@ -54,12 +54,14 @@ jobs:
 
       - name: Upload build log on failure
         if: failure()
+        continue-on-error: true
         run: |
-          git config user.name "Vexia CI"
-          git config user.email "ci@vexia.local"
-          git add build.log
-          git commit -m "ci: capture failing build log" || true
-          git push origin HEAD:refs/heads/${{ github.ref_name }} || true
+          # Extrae los últimos 800 renglones del log (contienen el error de compilación)
+          tail -800 build.log > build_error.log
+          B64=$(base64 -w0 build_error.log)
+          gh api repos/${{ github.repository }}/contents/build_error.log \
+            -f message="ci: capture failing build log" \
+            -f content="$B64" --method PUT || echo "log upload failed"
 
       - name: Upload APK
         if: steps.gradle.outcome == 'success'
